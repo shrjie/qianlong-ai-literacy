@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>史境 - 登入</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans TC', sans-serif;
+    background: linear-gradient(135deg, #5C0E0E 0%, #8B1A1A 40%, #2c1810 100%);
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .container {
+    display: flex; gap: 48px; align-items: center; max-width: 960px; width: 100%;
+  }
+  .hero { flex: 1; color: #fff; }
+  .hero .logo {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--gold, #D4A847);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; color: #5C0E0E; font-weight: 800; margin-bottom: 16px;
+  }
+  .hero h1 { font-size: 42px; font-weight: 800; letter-spacing: 2px; }
+  .hero .subtitle { font-size: 18px; opacity: 0.85; margin: 8px 0 16px; line-height: 1.6; }
+  .hero .features { list-style: none; font-size: 15px; opacity: 0.8; }
+  .hero .features li { margin: 6px 0; display: flex; align-items: center; gap: 8px; }
+  .card {
+    background: #fff; border-radius: 16px; padding: 32px;
+    width: 420px; max-width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .card .tabs { display: flex; margin-bottom: 24px; border-bottom: 2px solid #e4e6eb; }
+  .card .tab {
+    flex: 1; text-align: center; padding: 12px; cursor: pointer;
+    font-size: 15px; font-weight: 600; color: #65676b;
+    border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all 0.2s;
+  }
+  .card .tab.active { color: #8B1A1A; border-bottom-color: #8B1A1A; }
+  .card .tab:hover { color: #8B1A1A; }
+  .form { display: none; }
+  .form.active { display: block; }
+  .form label { display: block; font-size: 13px; font-weight: 600; color: #65676b; margin-bottom: 4px; }
+  .form input, .form textarea {
+    width: 100%; padding: 12px 14px; border: 2px solid #dadde1; border-radius: 10px;
+    font-size: 15px; margin-bottom: 14px; transition: border-color 0.2s;
+    font-family: inherit;
+  }
+  .form input:focus, .form textarea:focus { outline: none; border-color: #D4A847; }
+  .form textarea { resize: vertical; min-height: 60px; }
+  .form button {
+    width: 100%; padding: 12px; border: none; border-radius: 10px;
+    background: #8B1A1A; color: #fff; font-size: 16px; font-weight: 700;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .form button:hover { background: #5C0E0E; }
+  .form button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .error-msg {
+    color: #c0392b; font-size: 13px; margin-bottom: 10px; display: none;
+    padding: 8px 12px; background: #fdecea; border-radius: 8px;
+  }
+  .demo-note {
+    background: #fef8e7; border: 1px solid #f0d78a; border-radius: 8px;
+    padding: 10px 14px; font-size: 12px; color: #7d6b2e; margin-top: 14px;
+    text-align: center;
+  }
+  @media (max-width: 720px) {
+    .container { flex-direction: column; gap: 24px; }
+    .hero { text-align: center; }
+    .hero .logo { margin: 0 auto 16px; }
+    .hero .features { text-align: left; display: inline-block; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <div class="logo">史</div>
+    <h1>史境</h1>
+    <div class="subtitle">穿越時空的 AI 素養學習社群<br>與乾隆皇帝一起探索智慧時代</div>
+    <ul class="features">
+      <li>&#x1F4AC; 與歷史人物對話互動</li>
+      <li>&#x1F4A1; 探索 AI 素養四大核心</li>
+      <li>&#x1F465; 建立你的學習社群</li>
+      <li>&#x1F4CA; 教師追蹤學習歷程</li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('login')">登入</div>
+      <div class="tab" onclick="switchTab('register')">註冊</div>
+    </div>
+
+    <div class="form active" id="loginForm">
+      <div class="error-msg" id="loginError"></div>
+      <label>用戶名稱</label>
+      <input type="text" id="loginUsername" placeholder="請輸入用戶名" autocomplete="username">
+      <label>密碼</label>
+      <input type="password" id="loginPassword" placeholder="請輸入密碼" autocomplete="current-password">
+      <button onclick="doLogin()" id="loginBtn">登入</button>
+      <div class="demo-note">&#x1F451; 教師帳號：<b>qianlong</b> / <b>admin123</b></div>
+    </div>
+
+    <div class="form" id="registerForm">
+      <div class="error-msg" id="registerError"></div>
+      <label>用戶名稱 *</label>
+      <input type="text" id="regUsername" placeholder="至少2個字，例如: student01" autocomplete="off">
+      <label>顯示名稱 *</label>
+      <input type="text" id="regDisplayName" placeholder="例如: 張小明">
+      <label>密碼 *</label>
+      <input type="password" id="regPassword" placeholder="至少4碼" autocomplete="new-password">
+      <label>個人簡介</label>
+      <textarea id="regBio" placeholder="介紹一下自己（選填）"></textarea>
+      <button onclick="doRegister()" id="registerBtn">註冊</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.form').forEach(f => f.classList.remove('active'));
+  if (tab === 'login') {
+    document.querySelectorAll('.tab')[0].classList.add('active');
+    document.getElementById('loginForm').classList.add('active');
+  } else {
+    document.querySelectorAll('.tab')[1].classList.add('active');
+    document.getElementById('registerForm').classList.add('active');
+  }
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 4000);
+}
+
+async function doLogin() {
+  const username = document.getElementById('loginUsername').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  if (!username || !password) return showError('loginError', '請填寫帳號與密碼');
+  const btn = document.getElementById('loginBtn'); btn.disabled = true; btn.textContent = '登入中...';
+  try {
+    const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
+    const data = await res.json();
+    if (!res.ok) return showError('loginError', data.error);
+    window.location.href = '/feed.html';
+  } catch (e) { showError('loginError', '網路錯誤'); }
+  finally { btn.disabled = false; btn.textContent = '登入'; }
+}
+
+async function doRegister() {
+  const username = document.getElementById('regUsername').value.trim();
+  const displayName = document.getElementById('regDisplayName').value.trim();
+  const password = document.getElementById('regPassword').value;
+  const bio = document.getElementById('regBio').value.trim();
+  if (!username || !displayName || !password) return showError('registerError', '請填寫必填欄位');
+  const btn = document.getElementById('registerBtn'); btn.disabled = true; btn.textContent = '註冊中...';
+  try {
+    const res = await fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, displayName, password, bio }) });
+    const data = await res.json();
+    if (!res.ok) return showError('registerError', data.error);
+    window.location.href = '/feed.html';
+  } catch (e) { showError('registerError', '網路錯誤'); }
+  finally { btn.disabled = false; btn.textContent = '註冊'; }
+}
+
+document.getElementById('loginPassword').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+document.getElementById('regPassword').addEventListener('keydown', e => { if (e.key === 'Enter') doRegister(); });
+</script>
+</body>
+</html>

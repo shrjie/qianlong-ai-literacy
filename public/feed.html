@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>史境 - 動態消息</title>
+<style>
+  :root {
+    --primary: #8B1A1A; --primary-dark: #5C0E0E; --gold: #D4A847;
+    --bg: #f0f2f5; --card: #fff; --text: #1c1e21;
+    --text-secondary: #65676b; --border: #dadde1; --shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans TC', sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.6;
+  }
+
+  /* Nav */
+  .nav {
+    background: var(--primary); color: #fff; height: 56px;
+    display: flex; align-items: center; padding: 0 16px;
+    position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 8px; cursor: pointer;
+    font-size: 20px; font-weight: 700; letter-spacing: 1px; min-width: 140px;
+  }
+  .nav-brand .icon {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: var(--primary-dark);
+  }
+  .nav-search {
+    flex: 1; max-width: 360px; margin: 0 12px;
+  }
+  .nav-search input {
+    width: 100%; padding: 8px 14px; border-radius: 20px; border: none;
+    background: rgba(255,255,255,0.15); color: #fff; font-size: 14px;
+  }
+  .nav-search input::placeholder { color: rgba(255,255,255,0.6); }
+  .nav-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .nav-btn {
+    width: 40px; height: 40px; border-radius: 50%; border: none;
+    background: rgba(255,255,255,0.15); color: #fff; font-size: 18px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.25); }
+  .nav-user {
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 8px; border-radius: 20px; cursor: pointer;
+    transition: background 0.15s; margin-left: 4px;
+  }
+  .nav-user:hover { background: rgba(255,255,255,0.15); }
+  .nav-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 14px; flex-shrink: 0;
+  }
+  .nav-username { font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .nav-logout {
+    background: none; border: none; color: rgba(255,255,255,0.7);
+    cursor: pointer; font-size: 12px; padding: 4px 8px; border-radius: 4px;
+  }
+  .nav-logout:hover { color: #fff; background: rgba(255,255,255,0.1); }
+
+  /* Container */
+  .container {
+    max-width: 1100px; margin: 0 auto; padding: 20px 16px;
+    display: grid; grid-template-columns: 260px 1fr 280px; gap: 20px;
+  }
+
+  /* Left Sidebar */
+  .left-sidebar { position: sticky; top: 76px; height: fit-content; }
+  .sidebar-card {
+    background: var(--card); border-radius: 10px; padding: 12px;
+    box-shadow: var(--shadow); margin-bottom: 12px;
+  }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+    border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500;
+    transition: background 0.15s;
+  }
+  .sidebar-item:hover { background: #f0f2f5; }
+  .sidebar-item .s-icon {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; background: #e4e6eb; flex-shrink: 0;
+  }
+  .sidebar-item .s-icon.teacher { background: var(--gold); color: var(--primary-dark); }
+  .sidebar-divider { height: 1px; background: var(--border); margin: 8px 0; }
+
+  /* Feed */
+  .feed {}
+  .create-post {
+    background: var(--card); border-radius: 10px; padding: 16px;
+    box-shadow: var(--shadow); margin-bottom: 16px;
+  }
+  .create-post-top {
+    display: flex; gap: 10px; align-items: center; margin-bottom: 12px;
+  }
+  .create-post-avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 16px; flex-shrink: 0;
+  }
+  .create-post-input {
+    flex: 1; border: none; background: #f0f2f5; border-radius: 24px;
+    padding: 10px 16px; font-size: 14px; cursor: pointer;
+  }
+  .create-post-input:focus { outline: 2px solid var(--gold); background: #fff; }
+  .create-post-actions {
+    display: flex; gap: 8px; margin-top: 8px;
+  }
+  .create-post-actions button {
+    flex: 1; padding: 8px; border: none; border-radius: 8px;
+    background: #f0f2f5; cursor: pointer; font-size: 13px; font-weight: 500;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: background 0.15s;
+  }
+  .create-post-actions button:hover { background: #e4e6eb; }
+
+  /* Post */
+  .post {
+    background: var(--card); border-radius: 10px; box-shadow: var(--shadow);
+    margin-bottom: 16px; overflow: hidden;
+  }
+  .post-header {
+    display: flex; align-items: center; gap: 10px; padding: 14px 16px 0;
+  }
+  .post-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 17px; flex-shrink: 0;
+  }
+  .post-author { font-weight: 600; font-size: 14px; }
+  .post-time {
+    font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 4px;
+  }
+  .post-body {
+    padding: 12px 16px 8px; font-size: 15px; line-height: 1.7;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .post-image {
+    margin: 0 16px 12px; padding: 24px; border-radius: 10px;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    color: #fff; text-align: center; font-style: italic; font-size: 16px;
+    line-height: 1.7; min-height: 80px; display: flex; align-items: center; justify-content: center;
+  }
+  .post-stats {
+    display: flex; gap: 16px; padding: 0 16px 8px; font-size: 13px; color: var(--text-secondary);
+  }
+  .post-actions {
+    display: flex; border-top: 1px solid var(--border); margin: 0 12px;
+  }
+  .post-action {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    gap: 6px; padding: 8px; cursor: pointer; border-radius: 6px;
+    font-size: 14px; color: var(--text-secondary);
+    transition: all 0.15s; border: none; background: none;
+  }
+  .post-action:hover { background: #f0f2f5; }
+  .post-action.liked { color: var(--primary); }
+  .post-action.liked .action-icon { color: var(--primary); }
+  .action-icon { font-size: 18px; }
+
+  /* Comments */
+  .comments-section { border-top: 1px solid var(--border); padding: 8px 16px 12px; }
+  .comment {
+    display: flex; gap: 8px; padding: 6px 0;
+  }
+  .comment-avatar {
+    width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 600; font-size: 13px;
+  }
+  .comment-bubble {
+    flex: 1; background: #f0f2f5; border-radius: 16px; padding: 8px 12px;
+  }
+  .comment-author { font-weight: 600; font-size: 13px; }
+  .comment-text { font-size: 14px; }
+  .comment-actions {
+    display: flex; gap: 12px; margin-top: 2px; font-size: 12px;
+  }
+  .comment-actions span { color: var(--text-secondary); cursor: pointer; }
+  .comment-actions span:hover { text-decoration: underline; }
+  .comment-actions span.liked { color: var(--primary); font-weight: 600; }
+  .comment-input-wrap {
+    display: flex; gap: 8px; align-items: center; margin-top: 8px;
+  }
+  .comment-input {
+    flex: 1; border: 1px solid var(--border); border-radius: 20px;
+    padding: 8px 14px; font-size: 13px; background: #f0f2f5;
+  }
+  .comment-input:focus { outline: none; border-color: var(--gold); background: #fff; }
+  .comment-submit {
+    border: none; background: var(--primary); color: #fff;
+    padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+  }
+  .comment-submit:hover { background: var(--primary-dark); }
+  .comment-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Right sidebar */
+  .right-sidebar { position: sticky; top: 76px; height: fit-content; }
+
+  /* Loading / Empty */
+  .loading-state, .empty-state {
+    text-align: center; padding: 40px; color: var(--text-secondary); font-size: 14px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--primary-dark); color: #fff; padding: 12px 20px;
+    border-radius: 10px; font-size: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    transform: translateY(100px); opacity: 0; transition: all 0.3s; z-index: 1000;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 900px) {
+    .container { grid-template-columns: 1fr; }
+    .left-sidebar, .right-sidebar { display: none; }
+    .nav-search { display: none; }
+    .nav-username { display: none; }
+  }
+  @media (max-width: 600px) {
+    .create-post-actions button span { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="icon">史</div>
+    史境
+  </div>
+  <div class="nav-search">
+    <input type="text" placeholder="搜尋史境..." readonly>
+  </div>
+  <div class="nav-right">
+    <button class="nav-btn">&#x1F514;</button>
+    <button class="nav-btn">&#x1F4AC;</button>
+    <div class="nav-user" id="navUser">
+      <div class="nav-avatar" id="navAvatar">?</div>
+      <span class="nav-username" id="navName">載入中</span>
+    </div>
+    <button class="nav-logout" onclick="doLogout()">登出</button>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- Left Sidebar -->
+  <aside class="left-sidebar">
+    <div class="sidebar-card">
+      <div class="sidebar-item">
+        <div class="s-icon" id="myAvatarSidebar" style="background:#ccc;color:#fff;">?</div>
+        <span id="myNameSidebar">載入中</span>
+      </div>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-item">
+        <div class="s-icon" style="background:#e4e6eb;">&#x1F4F0;</div>
+        <span>最新動態</span>
+      </div>
+      <div class="sidebar-item">
+        <div class="s-icon" style="background:#e4e6eb;">&#x1F465;</div>
+        <span>好友</span>
+      </div>
+      <div class="sidebar-item">
+        <div class="s-icon" style="background:#e4e6eb;">&#x1F4CB;</div>
+        <span>AI 學習清單</span>
+      </div>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-item">
+        <div class="s-icon teacher">&#x1F451;</div>
+        <span>乾隆皇帝</span>
+      </div>
+    </div>
+    <div class="sidebar-card" style="text-align:center;padding:16px;">
+      <div style="font-size:13px;font-weight:600;color:var(--text-secondary);">教師後台</div>
+      <div style="font-size:12px;color:var(--text-secondary);margin:4px 0;">查看學習數據與分析</div>
+      <a href="/admin" style="display:inline-block;background:var(--primary);color:#fff;padding:6px 18px;border-radius:20px;text-decoration:none;font-size:12px;margin-top:4px;">進入</a>
+    </div>
+  </aside>
+
+  <!-- Feed -->
+  <main class="feed">
+
+    <!-- Create Post -->
+    <div class="create-post">
+      <div class="create-post-top">
+        <div class="create-post-avatar" id="createPostAvatar">?</div>
+        <input class="create-post-input" id="postInput" placeholder="在想什麼？" maxlength="2000">
+      </div>
+      <div class="create-post-actions">
+        <button onclick="focusPost()">&#x1F4DD; <span>文字</span></button>
+        <button onclick="showToast('圖片功能開發中')">&#x1F5BC; <span>圖片</span></button>
+        <button id="submitPostBtn" onclick="createPost()" style="background:var(--primary);color:#fff;">&#x1F680; 發佈</button>
+      </div>
+    </div>
+
+    <!-- Posts Feed -->
+    <div id="feedContainer">
+      <div class="loading-state">載入中...</div>
+    </div>
+
+  </main>
+
+  <!-- Right Sidebar -->
+  <aside class="right-sidebar">
+    <div class="sidebar-card">
+      <div style="font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">&#x1F3F7; AI 素養趨勢</div>
+      <div class="sidebar-item"><div class="s-icon" style="background:#e8f5e9;">&#x1F4A1;</div><span>如何向 AI 提問</span></div>
+      <div class="sidebar-item"><div class="s-icon" style="background:#fff3e0;">&#x1F50D;</div><span>AI 偏見與公平性</span></div>
+      <div class="sidebar-item"><div class="s-icon" style="background:#e3f2fd;">&#x1F4DD;</div><span>AI 時代的隱私權</span></div>
+    </div>
+    <div class="sidebar-card">
+      <div style="font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">&#x1F4CA; 學習進度</div>
+      <div style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px;"><span>AI 概念理解</span><span>80%</span></div>
+        <div style="height:5px;background:#e4e6eb;border-radius:3px;"><div style="width:80%;height:100%;background:var(--primary);border-radius:3px;"></div></div>
+      </div>
+      <div style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px;"><span>批判思考</span><span>65%</span></div>
+        <div style="height:5px;background:#e4e6eb;border-radius:3px;"><div style="width:65%;height:100%;background:var(--gold);border-radius:3px;"></div></div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px;"><span>人機協作</span><span>45%</span></div>
+        <div style="height:5px;background:#e4e6eb;border-radius:3px;"><div style="width:45%;height:100%;background:#2d5a27;border-radius:3px;"></div></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentUser = null;
+
+async function init() {
+  try {
+    const res = await fetch('/api/me');
+    if (!res.ok) { window.location.href = '/login.html'; return; }
+    const data = await res.json();
+    currentUser = data.user;
+    renderUser();
+    loadPosts();
+    // track view
+    fetch('/api/track', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({type:'view',target:'feed',userId:currentUser.id}) });
+  } catch (e) { window.location.href = '/login.html'; }
+}
+
+function renderUser() {
+  const u = currentUser;
+  const initial = u.displayName.charAt(0);
+  document.getElementById('navAvatar').style.background = u.avatar;
+  document.getElementById('navAvatar').textContent = initial;
+  document.getElementById('navName').textContent = u.displayName;
+  const sidebarAvatar = document.getElementById('myAvatarSidebar');
+  sidebarAvatar.style.background = u.avatar;
+  sidebarAvatar.textContent = initial;
+  document.getElementById('myNameSidebar').textContent = u.displayName;
+  document.getElementById('createPostAvatar').style.background = u.avatar;
+  document.getElementById('createPostAvatar').textContent = initial;
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+function focusPost() { document.getElementById('postInput').focus(); }
+
+async function loadPosts() {
+  const el = document.getElementById('feedContainer');
+  el.innerHTML = '<div class="loading-state">載入中...</div>';
+  try {
+    const res = await fetch('/api/posts');
+    if (!res.ok) throw new Error('load failed');
+    const data = await res.json();
+    if (data.posts.length === 0) {
+      el.innerHTML = '<div class="empty-state">尚無貼文，快來發布第一篇吧！</div>';
+      return;
+    }
+    el.innerHTML = data.posts.map(p => renderPost(p)).join('');
+  } catch (e) {
+    el.innerHTML = '<div class="empty-state">載入失敗，請重新整理</div>';
+  }
+}
+
+function renderPost(p) {
+  const timeAgo = getTimeAgo(p.createdAt);
+  const likeCls = p.isLiked ? ' liked' : '';
+  const likeIcon = p.isLiked ? '&#x2764;' : '&#x1F44D;';
+  const likeText = p.isLiked ? '讚 (已按讚)' : '讚';
+
+  const imageHtml = p.imageLabel ? `<div class="post-image">${p.imageLabel.replace(/\n/g, '<br>')}</div>` : '';
+  const statsHtml = p.likesCount > 0 || p.commentsCount > 0
+    ? `<div class="post-stats">${p.likesCount > 0 ? '<span>&#x2764; ' + p.likesCount + '</span>' : ''}${p.commentsCount > 0 ? '<span>' + p.commentsCount + ' 則留言</span>' : ''}</div>`
+    : '';
+
+  const commentsHtml = p.comments.map(c => `
+    <div class="comment">
+      <div class="comment-avatar" style="background:${c.authorAvatar};">${c.authorName.charAt(0)}</div>
+      <div class="comment-bubble">
+        <div class="comment-author">${escapeHtml(c.authorName)}</div>
+        <div class="comment-text">${escapeHtml(c.content)}</div>
+        <div class="comment-actions">
+          <span class="${c.isLiked ? 'liked' : ''}" onclick="likeComment('${c.id}')">
+            ${c.isLiked ? '&#x2764;' : '&#x1F44D;'} ${c.likesCount || 0}
+          </span>
+          <span>回覆</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  return `
+    <div class="post" data-post-id="${p.id}">
+      <div class="post-header">
+        <div class="post-avatar" style="background:${p.authorAvatar};">${p.authorName.charAt(0)}</div>
+        <div>
+          <div class="post-author">${escapeHtml(p.authorName)}</div>
+          <div class="post-time">${timeAgo} &#x1F310; 公開</div>
+        </div>
+      </div>
+      <div class="post-body">${escapeHtml(p.content)}</div>
+      ${imageHtml}
+      ${statsHtml}
+      <div class="post-actions">
+        <button class="post-action${likeCls}" onclick="likePost('${p.id}')">
+          <span class="action-icon">${likeIcon}</span> ${likeText}
+        </button>
+        <button class="post-action" onclick="focusComment('${p.id}')">
+          <span class="action-icon">&#x1F4AC;</span> 留言
+        </button>
+        <button class="post-action" onclick="showToast('分享功能即將上線')">
+          <span class="action-icon">&#x1F91D;</span> 分享
+        </button>
+      </div>
+      <div class="comments-section">
+        ${commentsHtml}
+        <div class="comment-input-wrap">
+          <input class="comment-input" id="commentInput_${p.id}" placeholder="寫下留言..." maxlength="500">
+          <button class="comment-submit" onclick="submitComment('${p.id}')">留言</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function escapeHtml(text) {
+  const d = document.createElement('div');
+  d.textContent = text;
+  return d.innerHTML;
+}
+
+function getTimeAgo(ts) {
+  const diff = Date.now() - ts;
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return '剛剛';
+  if (mins < 60) return mins + ' 分鐘前';
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return hours + ' 小時前';
+  const days = Math.floor(hours / 24);
+  if (days < 7) return days + ' 天前';
+  return new Date(ts).toLocaleDateString('zh-TW');
+}
+
+async function createPost() {
+  const input = document.getElementById('postInput');
+  const content = input.value.trim();
+  if (!content) return showToast('請輸入內容');
+  const btn = document.getElementById('submitPostBtn');
+  btn.disabled = true; btn.textContent = '發佈中...';
+  try {
+    const res = await fetch('/api/posts', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({content}) });
+    if (!res.ok) { const d = await res.json(); showToast(d.error || '發佈失敗'); return; }
+    input.value = '';
+    showToast('發佈成功！');
+    await loadPosts();
+  } catch (e) { showToast('網路錯誤'); }
+  finally { btn.disabled = false; btn.textContent = '&#x1F680; 發佈'; }
+}
+
+async function likePost(postId) {
+  try {
+    const res = await fetch('/api/posts/' + postId + '/like', { method:'POST' });
+    if (!res.ok) { if (res.status === 401) window.location.href = '/login.html'; return; }
+    await loadPosts();
+  } catch (e) { showToast('操作失敗'); }
+}
+
+async function submitComment(postId) {
+  const input = document.getElementById('commentInput_' + postId);
+  const content = input.value.trim();
+  if (!content) return;
+  const btn = input.nextElementSibling;
+  btn.disabled = true; btn.textContent = '...';
+  try {
+    const res = await fetch('/api/posts/' + postId + '/comments', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({content}) });
+    if (!res.ok) { if (res.status === 401) window.location.href = '/login.html'; return; }
+    input.value = '';
+    showToast('留言成功！');
+    await loadPosts();
+  } catch (e) { showToast('留言失敗'); }
+  finally { btn.disabled = false; btn.textContent = '留言'; }
+}
+
+function focusComment(postId) {
+  const el = document.getElementById('commentInput_' + postId);
+  if (el) { el.focus(); el.scrollIntoView({ behavior:'smooth', block:'center' }); }
+}
+
+async function likeComment(commentId) {
+  try {
+    const res = await fetch('/api/comments/' + commentId + '/like', { method:'POST' });
+    if (!res.ok) { if (res.status === 401) window.location.href = '/login.html'; return; }
+    await loadPosts();
+  } catch (e) { showToast('操作失敗'); }
+}
+
+async function doLogout() {
+  await fetch('/api/logout', { method:'POST' });
+  window.location.href = '/login.html';
+}
+
+// Enter to submit comment
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.classList.contains('comment-input')) {
+    e.preventDefault();
+    const postId = e.target.id.replace('commentInput_', '');
+    submitComment(postId);
+  }
+});
+
+// Enter to create post
+document.getElementById('postInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); createPost(); }
+});
+
+init();
+</script>
+</body>
+</html>
