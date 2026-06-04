@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>史境 - 乾隆皇帝 x AI 素養</title>
+<style>
+  :root {
+    --primary: #8B1A1A;
+    --primary-dark: #5C0E0E;
+    --gold: #D4A847;
+    --gold-light: #E8C76A;
+    --bg: #f0f2f5;
+    --card: #fff;
+    --text: #1c1e21;
+    --text-secondary: #65676b;
+    --border: #dadde1;
+    --like: #8B1A1A;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* Navbar */
+  .navbar {
+    background: var(--primary);
+    color: #fff;
+    padding: 0 16px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+  .navbar-brand .icon {
+    width: 36px; height: 36px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: var(--primary-dark);
+  }
+  .navbar-search {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    border-radius: 20px;
+    padding: 8px 16px;
+    color: #fff;
+    width: 240px;
+    font-size: 14px;
+  }
+  .navbar-search::placeholder { color: rgba(255,255,255,0.6); }
+  .navbar-right { display: flex; gap: 16px; align-items: center; }
+  .nav-icon { font-size: 20px; cursor: pointer; opacity: 0.8; }
+  .nav-icon:hover { opacity: 1; }
+  .nav-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--gold); display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+
+  /* Container */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px 16px;
+    display: grid;
+    grid-template-columns: 280px 1fr 280px;
+    gap: 20px;
+  }
+
+  /* Sidebar */
+  .sidebar { position: sticky; top: 76px; height: fit-content; }
+  .sidebar-card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .sidebar-card h3 {
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0; cursor: pointer; border-radius: 6px;
+    transition: background 0.15s; font-size: 14px;
+  }
+  .sidebar-item:hover { background: #f0f2f5; }
+  .sidebar-item .emoji-icon {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; background: #e4e6eb;
+  }
+  .sidebar-item .emoji-icon.gold { background: var(--gold); color: #fff; }
+  .sidebar-item .emoji-icon.red { background: var(--primary); color: #fff; }
+
+  /* Profile Card */
+  .profile-card {
+    background: var(--card);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .profile-cover {
+    height: 120px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--gold) 100%);
+  }
+  .profile-body {
+    text-align: center;
+    padding: 0 16px 16px;
+    margin-top: -40px;
+  }
+  .profile-avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    border: 4px solid var(--card);
+    background: linear-gradient(135deg, #8B1A1A, #D4A847);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 8px;
+    font-size: 32px; color: #fff; font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .profile-name {
+    font-size: 18px; font-weight: 700;
+    color: var(--text);
+  }
+  .profile-badge {
+    display: inline-block;
+    background: var(--gold);
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: 12px;
+    margin: 4px 0;
+    font-weight: 600;
+  }
+  .profile-bio {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 8px 0;
+    line-height: 1.5;
+  }
+  .profile-stats {
+    display: flex; justify-content: center; gap: 24px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px; margin-top: 8px;
+  }
+  .profile-stat { text-align: center; }
+  .profile-stat .num { font-weight: 700; font-size: 15px; }
+  .profile-stat .label { font-size: 11px; color: var(--text-secondary); }
+
+  /* Feed */
+  .feed {}
+  .feed-top {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 12px 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .feed-top-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-weight: 700; color: var(--primary-dark);
+  }
+  .feed-top-input {
+    flex: 1;
+    border: none;
+    background: #f0f2f5;
+    border-radius: 20px;
+    padding: 10px 16px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .feed-top-input:hover { background: #e4e6eb; }
+
+  /* Post */
+  .post {
+    background: var(--card);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .post-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 16px 0;
+  }
+  .post-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, #8B1A1A, #D4A847);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; color: #fff; font-weight: 700; font-size: 18px;
+  }
+  .post-author { font-weight: 600; font-size: 14px; }
+  .post-time {
+    font-size: 12px; color: var(--text-secondary);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .post-time .dot { width: 3px; height: 3px; background: var(--text-secondary); border-radius: 50%; display: inline-block; }
+  .post-more { margin-left: auto; cursor: pointer; color: var(--text-secondary); font-size: 20px; }
+
+  .post-body {
+    padding: 12px 16px 8px;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .post-body .highlight {
+    background: linear-gradient(to top, rgba(212,168,71,0.25) 40%, transparent 40%);
+    padding: 0 2px;
+  }
+  .post-image {
+    width: 100%;
+    background: #1a1a2e;
+    padding: 32px 24px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 200px;
+  }
+  .post-image .quote {
+    font-size: 22px; font-weight: 300; line-height: 1.6;
+    max-width: 500px; font-style: italic;
+  }
+  .post-image .quote-author {
+    margin-top: 16px;
+    color: var(--gold); font-weight: 600;
+  }
+
+  .post-actions {
+    display: flex;
+    border-top: 1px solid var(--border);
+    margin: 0 16px;
+    padding: 4px 0;
+  }
+  .post-action {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    gap: 6px; padding: 8px; cursor: pointer;
+    border-radius: 6px; font-size: 14px; color: var(--text-secondary);
+    transition: background 0.15s; border: none; background: none;
+  }
+  .post-action:hover { background: #f0f2f5; }
+  .post-action.liked { color: var(--like); }
+  .post-action.liked .action-icon { color: var(--like); }
+  .action-icon { font-size: 18px; }
+
+  /* Comments */
+  .comments-section {
+    padding: 0 16px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .comments-title {
+    font-size: 13px; color: var(--text-secondary);
+    padding: 12px 0 8px; font-weight: 600;
+  }
+  .comment {
+    display: flex; gap: 8px; padding: 8px 0;
+  }
+  .comment-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: #fff; font-weight: 600;
+  }
+  .comment-content {
+    flex: 1;
+    background: #f0f2f5;
+    border-radius: 16px;
+    padding: 8px 12px;
+    position: relative;
+  }
+  .comment-author { font-weight: 600; font-size: 13px; }
+  .comment-text { font-size: 14px; color: var(--text); }
+  .comment-actions {
+    display: flex; gap: 12px; margin-top: 2px; font-size: 12px;
+  }
+  .comment-actions span { color: var(--text-secondary); cursor: pointer; }
+  .comment-actions span:hover { text-decoration: underline; }
+
+  /* Right Sidebar */
+  .right-sidebar { position: sticky; top: 76px; height: fit-content; }
+
+  /* Toast notification */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--primary-dark); color: #fff;
+    padding: 12px 20px; border-radius: 10px;
+    font-size: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    transform: translateY(100px); opacity: 0;
+    transition: all 0.3s ease; z-index: 1000;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .container { grid-template-columns: 1fr; }
+    .sidebar, .right-sidebar { display: none; }
+    .navbar-search { width: 140px; }
+  }
+  @media (max-width: 600px) {
+    .navbar-search { display: none; }
+    .post-image .quote { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="navbar-brand">
+    <div class="icon">史</div>
+    史境
+  </div>
+  <input class="navbar-search" placeholder="探索歷史與 AI..." readonly>
+  <div class="navbar-right">
+    <span class="nav-icon">&#x1F514;</span>
+    <span class="nav-icon">&#x1F4AC;</span>
+    <div class="nav-avatar" style="background: var(--gold); color: var(--primary-dark);">生</div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- Left Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-card">
+      <div class="sidebar-item">
+        <div class="emoji-icon gold">&#x1F464;</div>
+        <span>乾隆皇帝</span>
+      </div>
+      <div class="sidebar-item">
+        <div class="emoji-icon red">&#x1F4F0;</div>
+        <span>最新動態</span>
+      </div>
+      <div class="sidebar-item">
+        <div class="emoji-icon" style="background:#e4e6eb;">&#x1F4CB;</div>
+        <span>AI 學習清單</span>
+      </div>
+      <div class="sidebar-item">
+        <div class="emoji-icon" style="background:#e4e6eb;">&#x1F3AF;</div>
+        <span>AI 素養挑戰</span>
+      </div>
+      <div class="sidebar-item">
+        <div class="emoji-icon" style="background:#e4e6eb;">&#x1F4AC;</div>
+        <span>討論區</span>
+      </div>
+    </div>
+    <div class="sidebar-card">
+      <h3>探索更多</h3>
+      <div class="sidebar-item">
+        <div class="emoji-icon" style="background:#e4e6eb;">&#x1F3DB;</div>
+        <span>四庫全書 AI 計畫</span>
+      </div>
+      <div class="sidebar-item">
+        <div class="emoji-icon" style="background:#e4e6eb;">&#x2699;</div>
+        <span>AI 時代的治國之道</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Feed -->
+  <main class="feed">
+
+    <!-- Profile Card -->
+    <div class="profile-card" id="profileCard">
+      <div class="profile-cover"></div>
+      <div class="profile-body">
+        <div class="profile-avatar">乾</div>
+        <div class="profile-name">乾隆皇帝</div>
+        <div class="profile-badge">AI 素養先驅</div>
+        <div class="profile-bio">
+          清高宗愛新覺羅·弘曆。在位六十年，<br>
+          醉心科技文化，提倡以 AI 素養治國平天下。
+        </div>
+        <div class="profile-stats">
+          <div class="profile-stat"><div class="num">42</div><div class="label">貼文</div></div>
+          <div class="profile-stat"><div class="num">8.6k</div><div class="label">粉絲</div></div>
+          <div class="profile-stat"><div class="num">1.2k</div><div class="label">追蹤中</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feed Create -->
+    <div class="feed-top" id="feedCreate">
+      <div class="feed-top-avatar">乾</div>
+      <div class="feed-top-input" id="createPostInput">乾隆皇帝，今天想分享甚麼？</div>
+    </div>
+
+    <!-- Post 1: The First Post -->
+    <div class="post" data-post-id="1">
+      <div class="post-header">
+        <div class="post-avatar">乾</div>
+        <div>
+          <div class="post-author">乾隆皇帝</div>
+          <div class="post-time">
+            <span>乾隆六十年·秋</span>
+            <span class="dot"></span>
+            <span>公開貼文</span>
+          </div>
+        </div>
+        <div class="post-more">...</div>
+      </div>
+      <div class="post-body">
+        朕近日潛心研習 <span class="highlight">AI 素養</span>，深感此乃未來治國之關鍵。
+        昔年朕召集三千學者編纂《四庫全書》，彙天下知識於一爐；今 AI 之能，
+        遠超古人想像，一日可讀萬卷書、解千般題。然而，<span class="highlight">工具愈強，人心愈需清明</span>。
+        朕以為，AI 素養非僅會用工具，而是：
+        <br><br>
+        &nbsp;&nbsp;一、理解 AI 之能與不能<br>
+        &nbsp;&nbsp;二、懂得提問——好問題勝於好答案<br>
+        &nbsp;&nbsp;三、保持批判思考，不盲從機器之言<br>
+        &nbsp;&nbsp;四、善用 AI 擴展視野，而非取代判斷<br>
+        <br>
+        諸位愛卿與學子，你們如何看待 AI 與學習之關係？盼與眾人共議之。
+      </div>
+      <div class="post-image">
+        <div class="quote">「工欲善其事，必先利其器。<br>AI 乃新世之利器，然器為人所用，非人為器所役。」</div>
+        <div class="quote-author">—— 乾隆皇帝 · 御筆</div>
+      </div>
+      <div class="post-actions">
+        <button class="post-action like-btn" data-post="1">
+          <span class="action-icon">&#x1F44D;</span> <span class="like-text">讚</span>
+        </button>
+        <button class="post-action comment-btn" data-post="1">
+          <span class="action-icon">&#x1F4AC;</span> 留言
+        </button>
+        <button class="post-action share-btn" data-post="1">
+          <span class="action-icon">&#x1F91D;</span> 分享
+        </button>
+      </div>
+
+      <!-- Comments -->
+      <div class="comments-section">
+        <div class="comments-title">留言 (4)</div>
+
+        <div class="comment" data-comment-id="c1">
+          <div class="comment-avatar" style="background:#2d5a27;">和</div>
+          <div class="comment-content">
+            <div class="comment-author">和珅 · 軍機大臣</div>
+            <div class="comment-text">皇上聖明！臣以為 AI 如同當年之軍機處，能迅速彙整各方情報，助皇上決斷。然臣斗膽進言：AI 之決策需有人審核，正如奏摺須經皇上硃批，不可全然放任。</div>
+            <div class="comment-actions"><span>讚 24</span><span>回覆</span></div>
+          </div>
+        </div>
+
+        <div class="comment" data-comment-id="c2">
+          <div class="comment-avatar" style="background:#1a5276;">紀</div>
+          <div class="comment-content">
+            <div class="comment-author">紀曉嵐 · 《四庫全書》總纂官</div>
+            <div class="comment-text">臣奉旨編纂《四庫全書》時，最難者非蒐集書籍，而是「分類」與「取捨」。今 AI 亦面臨同樣困境——資料浩瀚，如何辨別真偽優劣？臣以為，AI 素養之首，乃培養判斷力，正如臣當年篩選典籍，去蕪存菁。</div>
+            <div class="comment-actions"><span>讚 18</span><span>回覆</span></div>
+          </div>
+        </div>
+
+        <div class="comment" data-comment-id="c3">
+          <div class="comment-avatar" style="background:#7d3c98;">容</div>
+          <div class="comment-content">
+            <div class="comment-author">容妃 · 寵妃</div>
+            <div class="comment-text">臣妾不懂軍國大事，但學用 AI 作畫、寫詩，的確有趣！皇上常說「知之不如好之，好之不如樂之」，若讓百姓從趣味中認識 AI，豈不美哉？</div>
+            <div class="comment-actions"><span>讚 32</span><span>回覆</span></div>
+          </div>
+        </div>
+
+        <div class="comment" data-comment-id="c4">
+          <div class="comment-avatar" style="background:#e67e22;">現</div>
+          <div class="comment-content">
+            <div class="comment-author">現代AI學習者 · 高二學生</div>
+            <div class="comment-text">乾隆皇帝也太潮了吧！我覺得 AI 素養最重要的就是「問對問題」——就像您說的，好問題勝過好答案。我現在都用 AI 輔助寫歷史報告，但要自己先想清楚要問什麼，不然 AI 會亂講 XD</div>
+            <div class="comment-actions"><span>讚 47</span><span>回覆</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Post 2: Follow-up Post -->
+    <div class="post" data-post-id="2">
+      <div class="post-header">
+        <div class="post-avatar">乾</div>
+        <div>
+          <div class="post-author">乾隆皇帝</div>
+          <div class="post-time">
+            <span>乾隆六十年·秋</span>
+            <span class="dot"></span>
+            <span>公開貼文</span>
+          </div>
+        </div>
+        <div class="post-more">...</div>
+      </div>
+      <div class="post-body">
+        接續前文，朕再談 <span class="highlight">AI 時代的「學」與「思」</span>。
+        朕一生作詩四萬餘首，有人譏朕量多質平。然朕以為，<span class="highlight">創作之過程即思考之過程</span>，
+        每一次提筆都是與自己對話。AI 可代筆寫詩，卻無法代你感受春花秋月、體會民間疾苦。
+        <br><br>
+        故 AI 素養之核心在於：<span class="highlight">人機協作，而非人機取代</span>。
+        讓 AI 做它擅長之事——快速運算、資料檢索、規律發現；
+        而人要做人擅長之事——價值判斷、創意思考、情感連結。
+        <br><br>
+        朕在紫禁城中設「算法閣」，命欽天監學習 AI 模型之原理。
+        你們的學校，是否也準備好了？
+      </div>
+      <div class="post-actions">
+        <button class="post-action like-btn" data-post="2">
+          <span class="action-icon">&#x1F44D;</span> <span class="like-text">讚</span>
+        </button>
+        <button class="post-action comment-btn" data-post="2">
+          <span class="action-icon">&#x1F4AC;</span> 留言
+        </button>
+        <button class="post-action share-btn" data-post="2">
+          <span class="action-icon">&#x1F91D;</span> 分享
+        </button>
+      </div>
+      <div class="comments-section">
+        <div class="comments-title">留言 (2)</div>
+        <div class="comment">
+          <div class="comment-avatar" style="background:#2d5a27;">和</div>
+          <div class="comment-content">
+            <div class="comment-author">和珅 · 軍機大臣</div>
+            <div class="comment-text">皇上聖明！算法閣之名甚好，臣已命工部籌備，預計下月開張！</div>
+            <div class="comment-actions"><span>讚 12</span><span>回覆</span></div>
+          </div>
+        </div>
+        <div class="comment">
+          <div class="comment-avatar" style="background:#1a5276;">紀</div>
+          <div class="comment-content">
+            <div class="comment-author">紀曉嵐 · 《四庫全書》總纂官</div>
+            <div class="comment-text">臣近日以 AI 輔助整理《永樂大典》殘卷，效率倍增。然 AI 屢將明代官制誤認為清代，仍需人工作最終校勘。由此可見，皇上所言「人機協作」實為至理。</div>
+            <div class="comment-actions"><span>讚 21</span><span>回覆</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Splash notice -->
+    <div style="text-align:center; padding:24px; color: var(--text-secondary); font-size: 13px;">
+      歷史互動學習平台 · 乾隆皇帝 AI 素養計畫<br>
+      你的每一次互動都將協助教學研究
+    </div>
+
+  </main>
+
+  <!-- Right Sidebar -->
+  <aside class="right-sidebar">
+    <div class="sidebar-card">
+      <h3>&#x1F3F7; AI 素養趨勢</h3>
+      <div class="sidebar-item">
+        <div class="emoji-icon" style="background:#e8f5e9;">&#x1F4A1;</div>
+        <span>如何向 AI 提問</span>
+      </div>
+      <div class="sidebar-item">
+        <div class="emoji-icon" style="background:#fff3e0;">&#x1F50D;</div>
+        <span>AI 偏見與公平性</span>
+      </div>
+      <div class="sidebar-item">
+        <div class="emoji-icon" style="background:#e3f2fd;">&#x1F4DD;</div>
+        <span>AI 時代的隱私權</span>
+      </div>
+    </div>
+
+    <div class="sidebar-card">
+      <h3>&#x1F4CA; 學習進度</h3>
+      <div style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+          <span>AI 概念理解</span><span>80%</span>
+        </div>
+        <div style="height:6px;background:#e4e6eb;border-radius:3px;overflow:hidden;">
+          <div style="width:80%;height:100%;background:var(--primary);border-radius:3px;"></div>
+        </div>
+      </div>
+      <div style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+          <span>批判性思考</span><span>65%</span>
+        </div>
+        <div style="height:6px;background:#e4e6eb;border-radius:3px;overflow:hidden;">
+          <div style="width:65%;height:100%;background:var(--gold);border-radius:3px;"></div>
+        </div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+          <span>人機協作</span><span>45%</span>
+        </div>
+        <div style="height:6px;background:#e4e6eb;border-radius:3px;overflow:hidden;">
+          <div style="width:45%;height:100%;background:#2d5a27;border-radius:3px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-card" style="text-align:center; padding:12px;">
+      <div style="font-size:28px; margin-bottom:6px;">&#x1F451;</div>
+      <div style="font-size:13px; font-weight:600;">教師專區</div>
+      <div style="font-size:12px; color:var(--text-secondary); margin:4px 0 8px;">
+        查看學生學習數據<br>獲取 AI 教學建議
+      </div>
+      <a href="/admin" style="
+        display:inline-block; background:var(--primary); color:#fff;
+        padding:8px 20px; border-radius:20px; text-decoration:none;
+        font-size:13px; font-weight:600;
+      ">進入後台</a>
+    </div>
+  </aside>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const fingerprint = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  let sessionId = null;
+  const trackedLikes = new Set();
+  const viewedPosts = new Set();
+
+  function track(data) {
+    fetch('/api/track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...data, fingerprint })
+    }).catch(() => {});
+  }
+
+  async function initSession() {
+    try {
+      const res = await fetch('/api/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fingerprint,
+          userAgent: navigator.userAgent,
+          screenSize: `${window.innerWidth}x${window.innerHeight}`,
+          isReturn: !!localStorage.getItem('qianlong_visited')
+        })
+      });
+      const data = await res.json();
+      sessionId = data.sessionId;
+    } catch {}
+    localStorage.setItem('qianlong_visited', '1');
+  }
+  initSession();
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2500);
+  }
+
+  // Track profile view
+  if (!localStorage.getItem('qianlong_profile_viewed')) {
+    setTimeout(() => {
+      track({ type: 'view', target: 'profile', interest: '乾隆皇帝' });
+      localStorage.setItem('qianlong_profile_viewed', '1');
+    }, 3000);
+  }
+
+  // Track post views via Intersection Observer
+  const postObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const post = entry.target;
+        const pid = post.dataset.postId;
+        if (pid && !viewedPosts.has(pid)) {
+          viewedPosts.add(pid);
+          track({ type: 'view', target: `post_${pid}`, interest: pid === '1' ? 'AI素養概論' : '人機協作' });
+        }
+      }
+    });
+  }, { threshold: 0.3 });
+  document.querySelectorAll('.post').forEach(p => postObserver.observe(p));
+
+  // Like button tracking
+  document.querySelectorAll('.like-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const pid = this.dataset.post;
+      const isLiked = this.classList.toggle('liked');
+      const text = this.querySelector('.like-text');
+      text.textContent = isLiked ? '讚 (已按讚)' : '讚';
+      if (isLiked && !trackedLikes.has(pid)) {
+        trackedLikes.add(pid);
+        track({ type: 'like', target: `post_${pid}` });
+        showToast('感謝您的互動！數據已記錄。');
+      }
+    });
+  });
+
+  // Comment button tracking
+  document.querySelectorAll('.comment-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const pid = this.dataset.post;
+      track({ type: 'click', target: `comment_btn_post_${pid}` });
+      const section = this.closest('.post').querySelector('.comments-section');
+      section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast('已記錄您對留言的關注');
+    });
+  });
+
+  // Share button tracking
+  document.querySelectorAll('.share-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const pid = this.dataset.post;
+      track({ type: 'click', target: `share_btn_post_${pid}` });
+      showToast('分享功能即將上線！感謝您的關注 🎯');
+    });
+  });
+
+  // Comment click tracking
+  document.querySelectorAll('.comment').forEach(c => {
+    c.addEventListener('click', function(e) {
+      const cid = this.dataset.commentId;
+      if (cid) {
+        track({ type: 'click', target: `comment_${cid}`, wordCount: this.querySelector('.comment-text')?.textContent?.length || 0 });
+      }
+    });
+  });
+
+  // Profile card interaction
+  document.getElementById('profileCard')?.addEventListener('click', () => {
+    track({ type: 'click', target: 'profile_card' });
+  });
+
+  // Create post input tracking
+  document.getElementById('createPostInput')?.addEventListener('click', () => {
+    track({ type: 'click', target: 'create_post_input' });
+    showToast('模擬發文 — 學習平台互動已記錄');
+  });
+
+  // Sidebar item tracking
+  document.querySelectorAll('.sidebar-item').forEach(item => {
+    item.addEventListener('click', function() {
+      const text = this.querySelector('span')?.textContent || 'unknown';
+      track({ type: 'click', target: `sidebar_${text}`, interest: text });
+    });
+  });
+
+  // Track time spent
+  let startTime = Date.now();
+  window.addEventListener('beforeunload', () => {
+    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+    track({ type: 'view', target: 'session_duration', wordCount: elapsed });
+  });
+
+  console.log('史境平台已載入 — 恭喜您加入乾隆皇帝的 AI 素養之旅！');
+})();
+</script>
+
+</body>
+</html>
